@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?><!-- sparkle-sign-warning:
+IMPORTANT: This file was signed by Sparkle. Any modifications to this file requires re-signing this file with generate_appcast or sign_update! The signed signature will be embedded at the end of this file.
+--><rss xmlns:sparkle="http://www.andymatuschak.org/xml-namespaces/sparkle" version="2.0">
+  <channel>
+    <title>林登思维导图</title>
+    <sparkle:bundleIdentifier>app.woodti.linden</sparkle:bundleIdentifier>
+    <item>
+      <title>Linden 0.3.0</title>
+      <pubDate>Sat, 19 Dec 2026 13:46:32 +0000</pubDate>
+      <sparkle:version>0.3.0</sparkle:version>
+      <sparkle:shortVersionString>0.3.0</sparkle:shortVersionString>
+      <sparkle:minimumSystemVersion>26.0</sparkle:minimumSystemVersion>
+      <enclosure url="https://github.com/woodti/linden/releases/download/v0.3.0/Linden-0.3.0-arm64.dmg" length="1996812" type="application/octet-stream" sparkle:edSignature="Ku0U60VP44jtpcMx2/tFEshRbQP/f7di3oRTn5J8sapO0qpB2Pewla4roY0ZcYx/DgYya7KOVGw4JvSWmGkiCQ=="></enclosure>
+    </item>
+  </channel>
+</rss><!-- sparkle-signatures:
+edSignature: JrS8ICKGjBqgTO/ApQC7lQzd1ie2AzNVplRjW8CDgth00AIpy9P/xjPl+3P84rtylHxNnWG63LCKQtRZkj2hBg==
+length: 1102
+-->
