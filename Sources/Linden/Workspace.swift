@@ -11,7 +11,8 @@ struct Workspace: View {
         .navigationSplitViewColumnWidth(min: 174, ideal: 218, max: 320)
         .toolbar {
           ToolbarItem {
-            Button("新建导图", systemImage: "square.and.pencil") { editor.newMap() }.help("新建导图  ⌘N")
+            Button(localized("新建导图"), systemImage: "square.and.pencil") { editor.newMap() }.help(
+              localized("新建导图  ⌘N"))
           }
         }
     } detail: {
@@ -19,14 +20,17 @@ struct Workspace: View {
         .overlay(alignment: .bottomLeading) { ZoomBar(editor: editor).padding(20) }
         .overlay(alignment: .bottomTrailing) {
           ViewThatFits {
-            Text("⇥ 子主题     ↩ 同级主题     空格 折叠     ⌘K 查找").fixedSize()
-            Text("⇥ 子主题     ↩ 同级主题").fixedSize()
+            Text(localized("⇥ 子主题     ↩ 同级主题     空格 折叠     ⌘K 查找")).fixedSize()
+            Text(localized("⇥ 子主题     ↩ 同级主题")).fixedSize()
             EmptyView()
           }.foregroundStyle(.secondary).font(.callout).padding(.leading, 235).padding(.trailing, 24)
             .padding(.bottom, 32)
         }
         .navigationTitle(editor.map.root.title)
-        .navigationSubtitle("\(editor.map.root.count) 个主题")
+        .navigationSubtitle(
+          editor.map.root.count == 1
+            ? localized("1 个主题") : localized("%d 个主题", editor.map.root.count)
+        )
         .toolbar { tools }
     }
     .onGeometryChange(for: Bool.self) {
@@ -47,20 +51,20 @@ struct Workspace: View {
       }
     }
     .alert(
-      "林登思维导图",
+      localized("林登思维导图"),
       isPresented: Binding(get: { editor.error != nil }, set: { if !$0 { editor.error = nil } })
     ) {
-      Button("好") { editor.error = nil }
+      Button(localized("好")) { editor.error = nil }
     } message: {
       Text(editor.error ?? "")
     }
     .confirmationDialog(
-      "删除这张导图？",
+      localized("删除这张导图？"),
       isPresented: Binding(
         get: { editor.pendingDeletion != nil }, set: { if !$0 { editor.pendingDeletion = nil } }),
       titleVisibility: .visible, presenting: editor.pendingDeletion
     ) { item in
-      Button("删除「\(item.root.title)」", role: .destructive) { editor.delete(item.id) }
+      Button(localized("删除「%@」", item.root.title), role: .destructive) { editor.delete(item.id) }
     }
     .onReceive(NotificationCenter.default.publisher(for: NSWindow.willCloseNotification)) { note in
       if let window = note.object as? NSWindow, window == editor.board?.window {
@@ -72,29 +76,35 @@ struct Workspace: View {
 
   @ToolbarContentBuilder private var tools: some ToolbarContent {
     ToolbarItemGroup {
-      Button("撤销", systemImage: "arrow.uturn.backward") { editor.undo() }.disabled(!editor.canUndo)
-        .help("撤销  ⌘Z")
-      Button("重做", systemImage: "arrow.uturn.forward") { editor.undo(redo: true) }.disabled(
-        !editor.canRedo
-      ).help("重做  ⇧⌘Z")
+      Button(localized("撤销"), systemImage: "arrow.uturn.backward") { editor.undo() }.disabled(
+        !editor.canUndo
+      )
+      .help(localized("撤销  ⌘Z"))
+      Button(localized("重做"), systemImage: "arrow.uturn.forward") { editor.undo(redo: true) }
+        .disabled(
+          !editor.canRedo
+        ).help(localized("重做  ⇧⌘Z"))
     }
     ToolbarSpacer(.fixed)
     ToolbarItemGroup {
-      Button("子主题", systemImage: "plus") { editor.add() }.help("添加子主题  Tab")
-      Button("同级主题", systemImage: "arrow.turn.down.right") { editor.add(sibling: true) }.help(
-        "添加同级主题  Return")
-      Button("样式与布局", systemImage: "paintbrush") { editor.showStyle.toggle() }
+      Button(localized("子主题"), systemImage: "plus") { editor.add() }.help(localized("添加子主题  Tab"))
+      Button(localized("同级主题"), systemImage: "arrow.turn.down.right") { editor.add(sibling: true) }
+        .help(
+          localized("添加同级主题  Return"))
+      Button(localized("样式与布局"), systemImage: "paintbrush") { editor.showStyle.toggle() }
         .popover(isPresented: $editor.showStyle) { StylePanel(editor: editor) }
-        .help("主题样式与布局")
+        .help(localized("主题样式与布局"))
     }
     ToolbarSpacer(.fixed)
     ToolbarItem {
-      Button("智能拓展", systemImage: "sparkles") { editor.show(.ideas) }.help("智能拓展或粘贴大纲  ⇧⌘I")
+      Button(localized("智能拓展"), systemImage: "sparkles") { editor.show(.ideas) }.help(
+        localized("智能拓展或粘贴大纲  ⇧⌘I"))
     }
     ToolbarItem {
-      Button("查找", systemImage: "magnifyingglass") { editor.show(.search) }.help("查找主题与命令  ⌘K")
+      Button(localized("查找"), systemImage: "magnifyingglass") { editor.show(.search) }.help(
+        localized("查找主题与命令  ⌘K"))
     }
-    ToolbarItem { ExportMenu(editor: editor).help("导出导图或大纲") }
+    ToolbarItem { ExportMenu(editor: editor).help(localized("导出导图或大纲")) }
   }
 }
 
@@ -102,12 +112,16 @@ struct ZoomBar: View {
   let editor: Editor
   var body: some View {
     HStack(spacing: 6) {
-      Button("缩小", systemImage: "minus") { editor.board?.zoom(1 / 1.2) }.help("缩小  ⌘−")
+      Button(localized("缩小"), systemImage: "minus") { editor.board?.zoom(1 / 1.2) }.help(
+        localized("缩小  ⌘−"))
       Text("\(editor.zoom)%").monospacedDigit().frame(width: 49)
-      Button("放大", systemImage: "plus") { editor.board?.zoom(1.2) }.help("放大  ⌘+")
+      Button(localized("放大"), systemImage: "plus") { editor.board?.zoom(1.2) }.help(
+        localized("放大  ⌘+"))
       Divider().frame(height: 16).padding(.horizontal, 4)
-      Button("适合窗口", systemImage: "arrow.up.left.and.arrow.down.right") { editor.board?.fit() }
-        .help("适合窗口  ⌘0")
+      Button(localized("适合窗口"), systemImage: "arrow.up.left.and.arrow.down.right") {
+        editor.board?.fit()
+      }
+      .help(localized("适合窗口  ⌘0"))
     }.buttonStyle(.borderless).labelStyle(.iconOnly).foregroundStyle(.primary)
       .padding(.horizontal, 15).frame(height: 38).glassEffect(.regular, in: .capsule)
   }
@@ -117,7 +131,7 @@ struct Sidebar: View {
   let editor: Editor
   var body: some View {
     List {
-      Section("我的导图") {
+      Section(localized("我的导图")) {
         ForEach(editor.library.maps) { item in
           Button {
             editor.open(item.id)
@@ -129,17 +143,17 @@ struct Sidebar: View {
           .buttonStyle(.plain)
           .listRowBackground(item.id == editor.map.id ? Color.primary.opacity(0.09) : Color.clear)
           .contextMenu {
-            Button("重命名") {
+            Button(localized("重命名")) {
               editor.open(item.id)
               editor.board?.beginEditing()
             }
-            Button("创建副本") { editor.newMap(item.duplicate()) }
+            Button(localized("创建副本")) { editor.newMap(item.duplicate()) }
             Divider()
-            Button("删除…", role: .destructive) { editor.pendingDeletion = item }
+            Button(localized("删除…"), role: .destructive) { editor.pendingDeletion = item }
           }
         }
       }
-      Section("分支大纲") {
+      Section(localized("分支大纲")) {
         ForEach(Array(editor.map.root.children.enumerated()), id: \.element.id) { i, topic in
           Button {
             editor.apply(.reveal(topic.id))
@@ -162,10 +176,11 @@ struct Sidebar: View {
     .listStyle(.sidebar)
     .safeAreaInset(edge: .bottom) {
       HStack {
-        Button("导入", systemImage: "square.and.arrow.down") { editor.importMap() }.help(
-          "导入 Markdown、文本或 JSON  ⌘O")
+        Button(localized("导入"), systemImage: "square.and.arrow.down") { editor.importMap() }.help(
+          localized("导入 Markdown、文本或 JSON  ⌘O"))
         Spacer()
-        Text(editor.dirty ? "未保存" : "本机存储").font(.caption).foregroundStyle(.secondary)
+        Text(editor.dirty ? localized("未保存") : localized("本机存储")).font(.caption).foregroundStyle(
+          .secondary)
       }.buttonStyle(.borderless).padding(16)
     }
   }

@@ -63,10 +63,10 @@ public enum MapError: LocalizedError {
   case invalid, version, move, outline
   public var errorDescription: String? {
     switch self {
-    case .invalid: "主题无效或超出限制。每张图最多 5000 个主题、60 层，每个主题 1 至 256 字，标识不能重复。"
-    case .version: "此文件来自更新版本的林登，请先升级应用。"
-    case .move: "不能将主题移动到自身或它的子分支中。"
-    case .outline: "大纲为空或缩进不连续。请使用 Markdown 标题、列表或逐行文本。"
+    case .invalid: localized("主题无效或超出限制。每张图最多 5000 个主题、60 层，每个主题 1 至 256 字，标识不能重复。")
+    case .version: localized("此文件来自更新版本的林登，请先升级应用。")
+    case .move: localized("不能将主题移动到自身或它的子分支中。")
+    case .outline: localized("大纲为空或缩进不连续。请使用 Markdown 标题、列表或逐行文本。")
     }
   }
 }
@@ -178,14 +178,26 @@ public struct MindMap: Codable, Identifiable, Equatable, Sendable {
     }
     return MindMap(
       Topic(
-        "京都漫游计划", "tram.fill",
+        localized("京都漫游计划"), "tram.fill",
         children: [
-          branch("行程安排", "calendar", ["周五 · 鸭川散步", "周六 · 岚山小火车", "周日 · 宇治茶屋"]),
-          branch("交通出行", "airplane", ["预订往返机票", "机场快线", "准备交通卡"]),
-          branch("在地美食", "fork.knife", ["锦市场早餐", "町家咖啡馆", "抹茶冰淇淋"]),
-          branch("住宿选择", "bed.double.fill", ["京都站附近", "祇园日式旅馆", "确认入住时间"]),
-          branch("拍摄清单", "camera.fill", ["清晨的竹林", "花见小路", "鸭川落日"]),
-          branch("随身物品", "backpack.fill", ["护照和零钱", "相机与备用电池", "折叠伞"]),
+          branch(
+            localized("行程安排"), "calendar",
+            [localized("周五 · 鸭川散步"), localized("周六 · 岚山小火车"), localized("周日 · 宇治茶屋")]),
+          branch(
+            localized("交通出行"), "airplane",
+            [localized("预订往返机票"), localized("机场快线"), localized("准备交通卡")]),
+          branch(
+            localized("在地美食"), "fork.knife",
+            [localized("锦市场早餐"), localized("町家咖啡馆"), localized("抹茶冰淇淋")]),
+          branch(
+            localized("住宿选择"), "bed.double.fill",
+            [localized("京都站附近"), localized("祇园日式旅馆"), localized("确认入住时间")]),
+          branch(
+            localized("拍摄清单"), "camera.fill",
+            [localized("清晨的竹林"), localized("花见小路"), localized("鸭川落日")]),
+          branch(
+            localized("随身物品"), "backpack.fill",
+            [localized("护照和零钱"), localized("相机与备用电池"), localized("折叠伞")]),
         ]))
   }
 }

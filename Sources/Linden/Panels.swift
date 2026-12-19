@@ -26,7 +26,13 @@ struct StylePanel: View {
                   Image(systemName: "arrow.counterclockwise").foregroundStyle(.white)
                 }
               }
-          }.help(index < 0 ? "自动配色" : ["蓝色", "青色", "橙色", "紫色", "绿色", "粉色"][index])
+          }.help(
+            index < 0
+              ? localized("自动配色")
+              : [
+                localized("蓝色"), localized("青色"), localized("橙色"), localized("紫色"), localized("绿色"),
+                localized("粉色"),
+              ][index])
         }
       }.buttonStyle(.plain)
       LazyVGrid(columns: Array(repeating: GridItem(.flexible()), count: 6), spacing: 8) {
@@ -39,16 +45,17 @@ struct StylePanel: View {
           }.buttonStyle(.plain)
         }
       }
-      Button("移除图标") { editor.apply(.style(topic.id, symbol: nil, tint: topic.tint)) }.disabled(
-        topic.symbol == nil)
+      Button(localized("移除图标")) { editor.apply(.style(topic.id, symbol: nil, tint: topic.tint)) }
+        .disabled(
+          topic.symbol == nil)
       Divider()
       Picker(
-        "布局",
+        localized("布局"),
         selection: Binding(
           get: { editor.map.oneSided }, set: { editor.apply(.layout(oneSided: $0), fit: true) })
       ) {
-        Text("双向").tag(false)
-        Text("向右").tag(true)
+        Text(localized("双向")).tag(false)
+        Text(localized("向右")).tag(true)
       }.pickerStyle(.segmented)
     }.padding(20).frame(width: 270)
   }
@@ -78,15 +85,16 @@ struct IdeasPanel: View {
 
   var body: some View {
     VStack(alignment: .leading, spacing: 12) {
-      Label("拓展「\(editor.current.title)」", systemImage: "sparkles").font(.title2.bold()).lineLimit(
-        1)
-      Picker("智能服务", selection: $provider) {
-        Text("Apple 智能").tag(Provider.apple)
-        Text("OpenAI 兼容接口").tag(Provider.compatible)
+      Label(localized("拓展「%@」", editor.current.title), systemImage: "sparkles").font(.title2.bold())
+        .lineLimit(
+          1)
+      Picker(localized("智能服务"), selection: $provider) {
+        Text(localized("Apple 智能")).tag(Provider.apple)
+        Text(localized("OpenAI 兼容接口")).tag(Provider.compatible)
       }.pickerStyle(.segmented).disabled(running)
       if provider == .compatible {
         HStack {
-          Button("生成建议") {
+          Button(localized("生成建议")) {
             do {
               let endpoint = try ChatEndpoint(address)
               guard !model.isEmpty else { throw ServiceError.model }
@@ -94,9 +102,10 @@ struct IdeasPanel: View {
             } catch { notice = error.localizedDescription }
           }.disabled(running || model.isEmpty)
           if running { ProgressView().controlSize(.small) }
-          Text(model.isEmpty ? "请先设置服务地址和模型" : model).lineLimit(1).truncationMode(.middle)
+          Text(model.isEmpty ? localized("请先设置服务地址和模型") : model).lineLimit(1).truncationMode(
+            .middle)
           Spacer()
-          Button("配置…") {
+          Button(localized("配置…")) {
             editor.ideaDraft = (editor.selected, draft)
             dismiss()
             Task { @MainActor in
@@ -111,16 +120,16 @@ struct IdeasPanel: View {
         Text(reason).font(.callout).foregroundStyle(.secondary)
       } else {
         HStack {
-          Button("用 Apple 端侧模型生成") { generate(nil) }.disabled(running)
+          Button(localized("用 Apple 端侧模型生成")) { generate(nil) }.disabled(running)
           if running { ProgressView().controlSize(.small) }
         }
       }
       HStack {
-        Text("每行一个子主题，缩进表示下一级。").font(.callout)
+        Text(localized("每行一个子主题，缩进表示下一级。")).font(.callout)
         Spacer()
-        Button("写作工具", systemImage: "pencil.and.scribble") { writing.show() }
+        Button(localized("写作工具"), systemImage: "pencil.and.scribble") { writing.show() }
           .disabled(running || !NSWritingToolsCoordinator.isWritingToolsAvailable)
-          .help("使用系统写作工具创作或改写大纲")
+          .help(localized("使用系统写作工具创作或改写大纲"))
       }
       DraftEditor(text: $draft, target: writing, editable: !running)
         .frame(height: 154).clipShape(.rect(cornerRadius: 8))
@@ -128,8 +137,8 @@ struct IdeasPanel: View {
       if !notice.isEmpty { Text(notice).foregroundStyle(.secondary).font(.callout).lineLimit(2) }
       HStack {
         Spacer()
-        Button("取消") { dismiss() }.keyboardShortcut(.cancelAction)
-        Button("添加分支") {
+        Button(localized("取消")) { dismiss() }.keyboardShortcut(.cancelAction)
+        Button(localized("添加分支")) {
           do {
             let items = try Topic.parseOutline(draft)
             var check = editor.map
@@ -150,12 +159,14 @@ struct IdeasPanel: View {
       .onChange(of: provider) { notice = "" }
       .alert(item: $pending) { request in
         Alert(
-          title: Text("发送这个标题？"),
+          title: Text(localized("发送这个标题？")),
           message: Text(
-            "「\(request.topic.title)」\n\n\(request.endpoint.chat.absoluteString)\n\(request.model)\n\n仅发送所选标题和固定指令。请确认地址可信，调用可能产生费用。"
+            localized(
+              "「%@」\n\n%@\n%@\n\n仅发送所选标题和固定指令。请确认地址可信，调用可能产生费用。", request.topic.title,
+              request.endpoint.chat.absoluteString, request.model)
           ),
-          primaryButton: .default(Text("发送并生成")) { generate(request) },
-          secondaryButton: .cancel(Text("取消")))
+          primaryButton: .default(Text(localized("发送并生成"))) { generate(request) },
+          secondaryButton: .cancel(Text(localized("取消"))))
       }
   }
 
@@ -178,12 +189,12 @@ struct IdeasPanel: View {
           topic: topic.title, context: editor.map.root.title, existing: topic.children.map(\.title))
         try Task.checkCancellation()
         if titles.isEmpty {
-          notice = "未生成新建议，可以手动填写。"
+          notice = localized("未生成新建议，可以手动填写。")
         } else {
           draft += (draft.isEmpty ? "" : "\n") + titles.joined(separator: "\n")
         }
       } catch let error as ServiceError { notice = error.localizedDescription } catch {
-        notice = "暂时无法生成建议，请稍后重试或手动填写。"
+        notice = localized("暂时无法生成建议，请稍后重试或手动填写。")
       }
     }
   }
@@ -203,13 +214,15 @@ struct FindPanel: View {
   }
   private var matches: [Entry] {
     let commands = [
-      Entry(id: "new", title: "新建导图", icon: "square.and.pencil") { editor.newMap() },
-      Entry(id: "add", title: "添加子主题", icon: "plus") { editor.add() },
-      Entry(id: "suggest", title: "智能拓展", icon: "sparkles") { editor.show(.ideas) },
-      Entry(id: "fit", title: "适合窗口", icon: "arrow.up.left.and.arrow.down.right") {
+      Entry(id: "new", title: localized("新建导图"), icon: "square.and.pencil") { editor.newMap() },
+      Entry(id: "add", title: localized("添加子主题"), icon: "plus") { editor.add() },
+      Entry(id: "suggest", title: localized("智能拓展"), icon: "sparkles") { editor.show(.ideas) },
+      Entry(id: "fit", title: localized("适合窗口"), icon: "arrow.up.left.and.arrow.down.right") {
         editor.board?.fit()
       },
-      Entry(id: "import", title: "导入大纲或导图", icon: "square.and.arrow.down") { editor.importMap() },
+      Entry(id: "import", title: localized("导入大纲或导图"), icon: "square.and.arrow.down") {
+        editor.importMap()
+      },
     ]
     let nodes = editor.map.root.flattened.map { topic in
       Entry(id: topic.id.uuidString, title: topic.title, icon: topic.symbol ?? "circle") {
@@ -232,22 +245,26 @@ struct FindPanel: View {
     VStack(spacing: 0) {
       HStack {
         Image(systemName: "magnifyingglass")
-        TextField("查找主题或命令", text: $query).textFieldStyle(.plain).font(.title3).focused($focus)
-          .onSubmit { if results.indices.contains(selected) { run(results[selected]) } }
-          .onKeyPress(.downArrow) {
-            selected = min(max(0, results.count - 1), selected + 1)
-            return .handled
-          }
-          .onKeyPress(.upArrow) {
-            selected = max(0, selected - 1)
-            return .handled
-          }
+        TextField(localized("查找主题或命令"), text: $query).textFieldStyle(.plain).font(.title3).focused(
+          $focus
+        )
+        .onSubmit { if results.indices.contains(selected) { run(results[selected]) } }
+        .onKeyPress(.downArrow) {
+          selected = min(max(0, results.count - 1), selected + 1)
+          return .handled
+        }
+        .onKeyPress(.upArrow) {
+          selected = max(0, selected - 1)
+          return .handled
+        }
       }.padding(16)
       Divider()
       ScrollViewReader { proxy in
         ScrollView {
           LazyVStack(alignment: .leading, spacing: 2) {
-            if results.isEmpty { Text("没有找到匹配的主题或命令").foregroundStyle(.secondary).padding() }
+            if results.isEmpty {
+              Text(localized("没有找到匹配的主题或命令")).foregroundStyle(.secondary).padding()
+            }
             ForEach(Array(results.enumerated()), id: \.element.id) { i, item in
               Button {
                 run(item)

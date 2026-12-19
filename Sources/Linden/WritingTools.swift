@@ -1,3 +1,4 @@
+import LindenCore
 import SwiftUI
 
 @MainActor final class WritingTarget {
@@ -39,7 +40,7 @@ struct DraftEditor: NSViewRepresentable {
     editor.writingToolsBehavior = .complete
     editor.font = .systemFont(ofSize: NSFont.systemFontSize)
     editor.textContainerInset = NSSize(width: 6, height: 8)
-    editor.setAccessibilityLabel("子主题大纲")
+    editor.setAccessibilityLabel(localized("子主题大纲"))
     editor.delegate = context.coordinator
     target.view = editor
     return scroll

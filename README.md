@@ -2,7 +2,7 @@
 
 在 Mac 上用键盘把一个想法展开成一张能随时修改的思维导图。
 
-[官网](https://woodui.com/linden/) · [下载最新版](https://github.com/woodti/linden/releases/latest) · [使用手册](https://woodui.com/linden/docs/) · [反馈问题](https://github.com/woodti/linden/issues)
+[English](README.en.md) · [官网](https://woodui.com/linden/) · [下载最新版](https://github.com/woodti/linden/releases/latest) · [使用手册](https://woodui.com/linden/docs/) · [反馈问题](https://github.com/woodti/linden/issues)
 
 免费开源，采用 [MIT 许可证](LICENSE)。
 目标为 Apple Silicon、macOS 26 及以上，使用 Swift 6、SwiftUI 与 AppKit。文档保存在本机。
@@ -22,6 +22,10 @@ brew install --cask woodti/tap/linden
 也可以[下载经 Apple 公证的 DMG](https://woodui.com/linden/download/latest.dmg)，将 Linden 拖入「应用程序」。已手动安装的用户可以继续通过应用菜单「检查更新」升级，无需再装一份。聚焦可搜索「林登思维导图」或「Linden」。
 
 从 0.2.0 起，应用使用 Sparkle 自动检查、下载和安装已签名的新版本，可以在设置中关闭。0.1.0 用户需要先覆盖安装一次。导图库保存在 `~/Library/Application Support/Linden/Library.json`，重要导图可导出 JSON 备份。
+
+## 切换语言
+
+应用支持简体中文和英文，默认跟随 macOS。可在「系统设置 → 通用 → 语言与地区 → 应用程序」中为 Linden 单独选择语言，重新打开后生效。已有导图标题和内容保持原文。
 
 ## 从一张图开始
 
@@ -87,7 +91,7 @@ deviceNotEligible 表示当前系统没有向应用提供所请求的端侧模�
 ```bash
 swift build
 swift test
-VERSION=0.3.0 scripts/build-app.sh
+VERSION=0.4.0 scripts/build-app.sh
 ```
 
 脚本构建 arm64 Release，生成图标和本地化资源，优先使用 Developer ID Application 签名，找不到证书时才回退到 ad-hoc。产物在 dist/。设置 BUILD_DMG=0 可只生成应用。应用使用 Sparkle 2.11.0 更新，核心模块只依赖 Apple 框架。公开分发所需的更新源、签名及公证说明见架构文档。

@@ -111,32 +111,34 @@ struct Preferences: View {
 
   var body: some View {
     Form {
-      Section("智能拓展") {
-        Picker("默认服务", selection: $provider) {
-          Text("Apple 智能").tag(Provider.apple)
-          Text("OpenAI 兼容接口").tag(Provider.compatible)
+      Section(localized("智能拓展")) {
+        Picker(localized("默认服务"), selection: $provider) {
+          Text(localized("Apple 智能")).tag(Provider.apple)
+          Text(localized("OpenAI 兼容接口")).tag(Provider.compatible)
         }
         Label(
-          NSWritingToolsCoordinator.isWritingToolsAvailable ? "系统写作工具可用" : "系统写作工具暂不可用",
+          NSWritingToolsCoordinator.isWritingToolsAvailable
+            ? localized("系统写作工具可用") : localized("系统写作工具暂不可用"),
           systemImage: "pencil.and.scribble")
-        Text(LocalIdeas().unavailableReason ?? "Apple 端侧模型可用。").font(.callout).foregroundStyle(
-          .secondary)
+        Text(LocalIdeas().unavailableReason ?? localized("Apple 端侧模型可用。")).font(.callout)
+          .foregroundStyle(
+            .secondary)
       }
-      Section("OpenAI 兼容接口") {
+      Section(localized("OpenAI 兼容接口")) {
         HStack {
           TextField(
-            "服务地址", text: Binding(get: { address }, set: { changeAddress($0) }),
+            localized("服务地址"), text: Binding(get: { address }, set: { changeAddress($0) }),
             prompt: Text("https://api.openai.com/v1")
           )
           .autocorrectionDisabled()
-          Menu("预设") {
+          Menu(localized("预设")) {
             Button("OpenAI") { changeAddress(ServiceSettings.openAI) }
             Button("DeepSeek") {
               changeAddress(ServiceSettings.deepSeek)
               model = "deepseek-flash"
             }
-            Button("本机 Ollama") { changeAddress("http://localhost:11434/v1") }
-            Button("自定义") { changeAddress("") }
+            Button(localized("本机 Ollama")) { changeAddress("http://localhost:11434/v1") }
+            Button(localized("自定义")) { changeAddress("") }
           }.fixedSize()
         }
         SecureField(
@@ -147,45 +149,48 @@ struct Preferences: View {
               draft = $0
               message = ""
               choices = []
-            }), prompt: Text(hasSaved ? "已保存，留空保持不变" : "输入密钥或访问令牌")
+            }), prompt: Text(hasSaved ? localized("已保存，留空保持不变") : localized("输入密钥或访问令牌"))
         ).autocorrectionDisabled()
         if !source.isEmpty { Text(source).font(.caption).foregroundStyle(.secondary) }
         HStack {
-          TextField("模型 ID", text: $model, prompt: Text("填写模型名称或从列表选择")).autocorrectionDisabled()
+          TextField(localized("模型 ID"), text: $model, prompt: Text(localized("填写模型名称或从列表选择")))
+            .autocorrectionDisabled()
           if !choices.isEmpty {
-            Menu("选择模型") {
+            Menu(localized("选择模型")) {
               ForEach(choices, id: \.self) { id in Button(id) { model = id } }
             }.fixedSize()
           }
         }
         HStack {
-          Button("测试并获取模型") { test() }
+          Button(localized("测试并获取模型")) { test() }
           if testing { ProgressView().controlSize(.small) }
-          if hasSaved { Button("移除密钥", role: .destructive) { removeKey = true } }
+          if hasSaved { Button(localized("移除密钥"), role: .destructive) { removeKey = true } }
           Spacer()
-          Button("保存配置") { save() }.buttonStyle(.borderedProminent)
+          Button(localized("保存配置")) { save() }.buttonStyle(.borderedProminent)
         }
         if !message.isEmpty {
           Text(message).font(.callout).fixedSize(horizontal: false, vertical: true)
         }
-        Text("可填写基础地址或完整的 /chat/completions 地址。测试只读取模型列表。密钥按地址保存在本机钥匙串。").font(.caption)
+        Text(localized("可填写基础地址或完整的 /chat/completions 地址。测试只读取模型列表。密钥按地址保存在本机钥匙串。")).font(.caption)
           .foregroundStyle(.secondary)
       }.disabled(testing)
-        .confirmationDialog("移除此地址的钥匙串密钥？", isPresented: $removeKey, titleVisibility: .visible) {
-          Button("移除", role: .destructive) {
+        .confirmationDialog(
+          localized("移除此地址的钥匙串密钥？"), isPresented: $removeKey, titleVisibility: .visible
+        ) {
+          Button(localized("移除"), role: .destructive) {
             do {
               try Secrets(endpoint: ChatEndpoint(address)).remove()
               draft = ""
               refresh()
-              message = "已移除。"
+              message = localized("已移除。")
             } catch { message = error.localizedDescription }
           }
         }
-      Section("软件更新") {
-        Toggle("自动检查更新", isOn: $checks).onChange(of: checks) {
+      Section(localized("软件更新")) {
+        Toggle(localized("自动检查更新"), isOn: $checks).onChange(of: checks) {
           delegate.updater.updater.automaticallyChecksForUpdates = checks
         }
-        Toggle("自动下载并安装更新", isOn: $downloads).disabled(!checks).onChange(of: downloads) {
+        Toggle(localized("自动下载并安装更新"), isOn: $downloads).disabled(!checks).onChange(of: downloads) {
           delegate.updater.updater.automaticallyDownloadsUpdates = downloads
         }
       }
@@ -216,11 +221,11 @@ struct Preferences: View {
     do {
       hasSaved = try secrets.stored() != nil
       if hasSaved {
-        source = "此地址已配置钥匙串密钥"
+        source = localized("此地址已配置钥匙串密钥")
       } else if let name = endpoint.environmentName, secrets.environment() != nil {
-        source = "已从 ~/.env 读取 " + name
+        source = localized("已从 ~/.env 读取 ") + name
       } else if endpoint.isLocal {
-        source = "若本机服务不要求认证，可留空。"
+        source = localized("若本机服务不要求认证，可留空。")
       }
     } catch { source = error.localizedDescription }
   }
@@ -239,13 +244,13 @@ struct Preferences: View {
       draft = ""
       provider = .compatible
       refresh()
-      message = "已保存，智能拓展将使用此接口。"
+      message = localized("已保存，智能拓展将使用此接口。")
     } catch { message = error.localizedDescription }
   }
 
   private func test() {
     testing = true
-    message = "正在读取模型列表…"
+    message = localized("正在读取模型列表…")
     choices = []
     Task {
       defer { testing = false }
@@ -255,7 +260,9 @@ struct Preferences: View {
         let client = ChatCompletions(endpoint: endpoint, key: key, model: model)
         choices = try await client.listModels()
         if model.isEmpty && choices.count == 1 { model = choices[0] }
-        message = "已连接，找到 \(choices.count) 个模型。"
+        message =
+          choices.count == 1
+          ? localized("已连接，找到 1 个模型。") : localized("已连接，找到 %d 个模型。", choices.count)
       } catch { message = error.localizedDescription }
     }
   }

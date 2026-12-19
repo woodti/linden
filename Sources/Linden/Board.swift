@@ -32,7 +32,7 @@ struct MapCanvas: NSViewRepresentable {
     super.init(frame: .zero)
     editor.board = self
     setAccessibilityRole(.group)
-    setAccessibilityLabel("思维导图画布")
+    setAccessibilityLabel(localized("思维导图画布"))
   }
   required init?(coder: NSCoder) { fatalError() }
 
@@ -375,7 +375,9 @@ struct MapCanvas: NSViewRepresentable {
     editor.select(item.id)
     let menu = NSMenu()
     for (i, title) in [
-      "编辑主题", "添加子主题", "添加同级主题", item.topic.folded ? "展开分支" : "折叠分支", "智能拓展…", "复制分支", "删除分支",
+      localized("编辑主题"), localized("添加子主题"), localized("添加同级主题"),
+      item.topic.folded ? localized("展开分支") : localized("折叠分支"), localized("智能拓展…"),
+      localized("复制分支"), localized("删除分支"),
     ].enumerated() {
       if i == 3 && item.topic.children.isEmpty || (i == 6 || i == 2) && !editor.canRemove {
         continue
@@ -383,7 +385,7 @@ struct MapCanvas: NSViewRepresentable {
       if i == 4 || i == 6 { menu.addItem(.separator()) }
       if i == 4 && NSWritingToolsCoordinator.isWritingToolsAvailable {
         let writing = menu.addItem(
-          withTitle: "写作工具…", action: #selector(contextAction(_:)), keyEquivalent: "")
+          withTitle: localized("写作工具…"), action: #selector(contextAction(_:)), keyEquivalent: "")
         writing.tag = 7
         writing.target = self
       }

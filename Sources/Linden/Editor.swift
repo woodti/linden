@@ -43,7 +43,7 @@ final class Editor {
     var failure: String?
     if FileManager.default.fileExists(atPath: url.path) {
       do { initial = try Library.read(url) } catch {
-        failure = "原文件已保留。本次只能导出，无法自动保存。\n" + error.localizedDescription
+        failure = localized("原文件已保留。本次只能导出，无法自动保存。\n") + error.localizedDescription
       }
     }
     library = initial
@@ -69,7 +69,7 @@ final class Editor {
     do {
       try library.save(url)
       dirty = false
-    } catch { self.error = "保存失败，请导出备份。\n" + error.localizedDescription }
+    } catch { self.error = localized("保存失败，请导出备份。\n") + error.localizedDescription }
   }
 
   private var snapshot: Snapshot { Snapshot(library: library, selected: selected) }
@@ -128,13 +128,14 @@ final class Editor {
     board?.finishEditing()
     let parent = sibling ? map.parent(of: selected) : nil
     apply(
-      .insert(parent?.id ?? selected, [Topic("新主题")], after: parent == nil ? nil : selected),
+      .insert(
+        parent?.id ?? selected, [Topic(localized("新主题"))], after: parent == nil ? nil : selected),
       edit: true)
   }
 
   func newMap(_ imported: MindMap? = nil) {
     board?.finishEditing()
-    let next = imported ?? MindMap(Topic("中心主题"))
+    let next = imported ?? MindMap(Topic(localized("中心主题")))
     checkpoint()
     library.maps.insert(next, at: 0)
     library.active = next.id
@@ -146,7 +147,7 @@ final class Editor {
     board?.finishEditing()
     checkpoint()
     library.maps.removeAll { $0.id == id }
-    if library.maps.isEmpty { library.maps = [MindMap(Topic("中心主题"))] }
+    if library.maps.isEmpty { library.maps = [MindMap(Topic(localized("中心主题")))] }
     if library.active == id {
       library.active = library.maps[0].id
       selected = library.active
@@ -201,7 +202,7 @@ final class Editor {
       case "md": data = Data(map.root.markdown().utf8)
       default:
         guard let output = board?.render(pdf: ext == "pdf") else {
-          self.error = "图像过大，请折叠部分分支或导出 PDF。"
+          self.error = localized("图像过大，请折叠部分分支或导出 PDF。")
           return
         }
         data = output
