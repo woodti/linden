@@ -88,11 +88,11 @@ struct MapCanvas: NSViewRepresentable {
     }
   }
 
-  func reload(fit reset: Bool) {
+  func reload(fit reset: Bool, takeFocus: Bool = true) {
     diagram = Diagram(editor.map, measure: Ink.measure)
     hover = nil
     if reset || autoFit { fit() }
-    focusSelection()
+    focusSelection(takeFocus: takeFocus)
   }
 
   private var center: CGPoint { CGPoint(x: bounds.midX, y: bounds.midY - 10) }
@@ -122,9 +122,9 @@ struct MapCanvas: NSViewRepresentable {
     origin = CGPoint(x: p.x - logical.x * scale, y: p.y - logical.y * scale)
     updateZoom()
   }
-  func focusSelection() {
+  func focusSelection(takeFocus: Bool = true) {
     guard let node = diagram.frames[editor.selected] else { return }
-    window?.makeFirstResponder(self)
+    if takeFocus { window?.makeFirstResponder(self) }
     let box = screen(node.rect)
     if !bounds.insetBy(dx: 15, dy: 35).contains(box) {
       origin.x += center.x - box.midX

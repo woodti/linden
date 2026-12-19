@@ -3,13 +3,18 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 app="$PWD/dist/Linden.app"
-cli="$app/Contents/Helpers/linden"
+cli="${1:-$app/Contents/Helpers/linden}"
 dir=$(mktemp -d /private/tmp/linden.XXXXXX)
 cleanup() {
-  if [[ -n "${pid:-}" ]]; then kill "$pid" 2>/dev/null || true; wait "$pid" || true; fi
+  if [[ -n "${pid:-}" ]]; then kill "$pid" 2>/dev/null || true; wait "$pid" 2>/dev/null || true; fi
   rm -rf "$dir"
 }
 trap cleanup EXIT
+# Keep macOS window restoration and launch history separate from an installed copy.
+ditto "$app" "$dir/Linden.app"
+app="$dir/Linden.app"
+plutil -replace CFBundleIdentifier -string "app.woodti.linden.fixture.$(uuidgen)" "$app/Contents/Info.plist"
+codesign --force -s - "$app"
 export CFFIXED_USER_HOME="$dir" HOME="$dir"
 folder="$dir/Library/Application Support/Linden"
 mkdir -p "$folder"

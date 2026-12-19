@@ -27,6 +27,12 @@ brew install --cask woodti/tap/linden
 
 应用支持简体中文和英文，默认跟随 macOS。可在「系统设置 → 通用 → 语言与地区 → 应用程序」中为 Linden 单独选择语言，重新打开后生效。已有导图标题和内容保持原文。
 
+## 在画布下方打开 AI 终端
+
+按 **⇧⌘T** 或点工具栏的终端按钮，选择 Codex、Cursor 或 agy，再点「启动」。林登调用你已安装的 `codex`、`cursor-agent` 或 `agy`。每个工具有独立会话，切换或收起面板时保留进程。拖动分隔线可以调整高度，停止按钮会结束当前工具。退出林登时会关闭这些会话。
+
+「插入导图指令」会把读取导图和提交修改的提示词填入输入区。补充具体要求，检查后再发送。工具权限与费用由所选服务决定。默认工作目录为 `~/Library/Application Support/Linden/Agents`，可在「启动选项」里修改目录或指定可执行文件。只运行可信工具，默认目录不提供权限隔离。详见 [终端与 CLI 指南](docs/CLI.md)。
+
 ## CLI 与 AI 自动化
 
 Homebrew 安装时包含 `linden` 命令。如果 Homebrew 提示信任要求，请先查看 [Cask 定义](https://github.com/woodti/homebrew-tap/blob/main/Casks/linden.rb)，按需运行 `brew trust --cask woodti/tap/linden` 再安装。
@@ -94,12 +100,12 @@ deviceNotEligible 表示当前系统没有向应用提供所请求的端侧模�
 
 ## 本地开发
 
-需要 Swift 6.2 或更新版本与 macOS 26 或更新 SDK。首次构建由 SwiftPM 下载 [Sparkle](https://github.com/sparkle-project/Sparkle)，详见其[许可声明](https://github.com/sparkle-project/Sparkle/blob/2.11.0/LICENSE)。
+需要 Swift 6.2 或更新版本与 macOS 26 或更新 SDK。底部终端使用 [SwiftTerm 1.99.6](https://github.com/migueldeicaza/SwiftTerm/tree/v1.99.6)（MIT）。首次构建由 SwiftPM 下载 [Sparkle](https://github.com/sparkle-project/Sparkle)，详见其[许可声明](https://github.com/sparkle-project/Sparkle/blob/2.11.0/LICENSE)。
 
 ```bash
 swift build
 swift test
-VERSION=0.6.0 scripts/build-app.sh
+VERSION=0.7.0 scripts/build-app.sh
 ```
 
 脚本构建 arm64 Release，生成图标和本地化资源，优先使用 Developer ID Application 签名，找不到证书时才回退到 ad-hoc。产物在 dist/。设置 BUILD_DMG=0 可只生成应用。应用使用 Sparkle 2.11.0 更新，核心模块只依赖 Apple 框架。公开分发所需的更新源、签名及公证说明见架构文档。

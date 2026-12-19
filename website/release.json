@@ -1,7 +1,7 @@
 {
-  "version": "0.6.0",
-  "tag": "v0.6.0",
-  "sha256": "b207b6d8b58752a365cb826d0b84fff9493948dc26dcf3e5edaa8fb89646914c",
-  "dmgSizeBytes": 2329021,
-  "dmgUrl": "https://github.com/woodti/linden/releases/download/v0.6.0/Linden-0.6.0-arm64.dmg"
+  "version": "0.7.0",
+  "tag": "v0.7.0",
+  "sha256": "a9b2c1b8158f975db962b932e1956fbd027d5e2a3c39afe6b2baf56550b5b349",
+  "dmgSizeBytes": 4281677,
+  "dmgUrl": "https://github.com/woodti/linden/releases/download/v0.7.0/Linden-0.7.0-arm64.dmg"
 }

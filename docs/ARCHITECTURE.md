@@ -1,4 +1,4 @@
-# 林登 v0.6 架构
+# 林登 v0.7 架构
 
 ## 数据与编辑
 
@@ -31,13 +31,13 @@ ChatEndpoint 规范化地址并隔离密钥。ChatCompletions 使用 OpenAI 兼�
 ```bash
 swift build
 swift test
-VERSION=0.6.0 RELEASE=1 scripts/build-app.sh
+VERSION=0.7.0 RELEASE=1 scripts/build-app.sh
 scripts/test-local-feed.sh
 ```
 
 构建脚本按从内到外的顺序签名 Sparkle、辅助进程和应用，开启 Hardened Runtime。Apple 接受应用后装订票据，随后制作、签名、公证和装订 DMG。最后 sign-appcast.sh 用钥匙串身份 app.woodti.linden 为最终 DMG 和 XML 签名并复验，输出 dist/appcast.xml。签名后禁止改写 XML 字节或二次封装 DMG。
 
-[更新组件](https://sparkle-project.org/documentation/customization/) 默认每天检查，自动下载及安装。SURequireSignedFeed、SURequireFeedBundleIdentifier 和 SUVerifyUpdateBeforeExtraction 均已启用。更新地址为 https://raw.githubusercontent.com/woodti/linden/main/appcast.xml 。仓库根目录的 appcast.xml 和安装包分别带有签名。发布新版本时，先在 GitHub Release 上传 v版本号 对应的最终 DMG，再原样复制 dist/appcast.xml 到仓库根目录，发布到 main。发布后运行 scripts/check-update.sh，从临时 0.5.0 测试包执行一次仅查版本的在线检查。test-local-feed.sh 仅通过回环地址验证签名清单和版本发现，不会下载或安装升级。
+[更新组件](https://sparkle-project.org/documentation/customization/) 默认每天检查，自动下载及安装。SURequireSignedFeed、SURequireFeedBundleIdentifier 和 SUVerifyUpdateBeforeExtraction 均已启用。更新地址为 https://raw.githubusercontent.com/woodti/linden/main/appcast.xml 。仓库根目录的 appcast.xml 和安装包分别带有签名。发布新版本时，先在 GitHub Release 上传 v版本号 对应的最终 DMG，再原样复制 dist/appcast.xml 到仓库根目录，发布到 main。发布后运行 scripts/check-update.sh，从临时 0.6.0 测试包执行一次仅查版本的在线检查。test-local-feed.sh 仅通过回环地址验证签名清单和版本发现，不会下载或安装升级。
 
 版本 0.3.0 的应用和 DMG 已获 Apple 公证，已用公开 HTTPS 更新源和 Sparkle 验证版本发现。0.1.0 正式安装包未内置 Sparkle，须手动升级一次。
 
@@ -54,3 +54,9 @@ LindenCLI 只依赖 LindenCore。MapFile 统一桌面和命令行文件解码。
 LiveChannel 在当前用户的 Application Support/Linden 下创建权限 0600 的 Unix 域套接字 live.sock。独占文件锁防止第二个实例抢占，重启后清理失效套接字。两端使用 getpeereid 核对有效 UID。每个连接传递一次带长度前缀的 JSON 请求和响应，帧上限 16 MiB。接口仅支持 read、apply、undo、redo，读写不接受外部文件路径。同一 UID 的本机进程属于同一信任范围。
 
 后台队列处理通信，主线程串行校验版本、构建候选图库、原子保存、记录撤销并刷新画布。标题编辑、拖动和模态操作期间返回 busy。版本是会话内随机 UUID，修改或切换选中节点时失效。无变化的批次不生成历史。历史记录标注是否来自实时命令，图形界面与 CLI 复用同一组栈，后者只转移当前导图栈顶的实时步骤。没有后台文件轮询或断线重试。运行 scripts/test-live.sh 可在隔离用户目录验证打包后的应用与 CLI。
+
+## 内嵌 AI 终端
+
+AgentTool 在核心层解析绝对路径并构建最小化的终端环境。签名应用的 Contents/Helpers 排在 PATH 首位。AgentConsole 保存按工具区分的 AgentSession，SwiftTerm 的 LocalProcessTerminalView 在伪终端中直接启动可执行文件。收起面板仅移除视图，会话仍可恢复。停止和退出会终止托管的子进程。林登不保存终端对话，外部工具可以按各自设置存储历史。
+
+「插入导图指令」使用固定的本地化文本，无回车、导图内容或密钥。实时写入沿用 0.6.0 的版本控制和单批撤销，刷新画布时保留终端键盘焦点。SwiftTerm 仅链接到界面目标，打包时附带其 MIT 声明。

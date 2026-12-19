@@ -1,7 +1,7 @@
 #!/bin/bash
 set -euo pipefail
 cd "$(dirname "$0")/.."
-VERSION="${VERSION:-0.6.0}"
+VERSION="${VERSION:-0.7.0}"
 [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || exit 2
 mkdir -p Resources docs dist
 swift scripts/make-icon.swift
@@ -42,6 +42,7 @@ for key in SUEnableAutomaticChecks SUAutomaticallyUpdate SUVerifyUpdateBeforeExt
   plutil -insert "$key" -bool YES "$contents/Info.plist"
 done
 plutil -insert SUScheduledCheckInterval -integer 86400 "$contents/Info.plist"
+cp .build/checkouts/SwiftTerm/LICENSE "$contents/Resources/SwiftTerm-LICENSE.txt"
 cp "$sparkle/LICENSE" "$contents/Resources/Sparkle-LICENSE.txt"
 mkdir -p "$contents/Frameworks"
 framework="$contents/Frameworks/Sparkle.framework"

@@ -6,6 +6,17 @@ Homebrew 新装林登会同时安装 `linden`。手动安装或从旧版 Sparkle
 "/Applications/Linden.app/Contents/Helpers/linden" --help
 ```
 
+## 底部 AI 终端
+
+林登 0.7.0 起可直接启动本机工具。按 ⇧⌘T，或在「显示」菜单中切换 AI 终端。三个入口分别查找 `codex`、`cursor-agent` 和 `agy`。林登会检查 ~/.local/bin、Homebrew 的 bin 目录和应用进程的 PATH。若工具装在其他位置，点「启动选项 → 选择命令行程序」。Cursor 入口需要 Cursor Agent 的可执行文件。
+
+1. 打开要编辑的导图，结束标题输入，选中一个主题。
+2. 在下方选定工具，确认路径后点「启动」。首次使用时按相应工具自己的流程登录。终端使用当前用户的本机配置，不会从林登的 OpenAI 兼容接口设置复制密钥。
+3. 等待工具进入对话输入状态，点「插入导图指令」。在末尾补充要求，例如「为选中的旅行计划增加交通、住宿和预算三个子主题，保留其他内容」。检查后自行发送。若工具要求批准执行命令，按实际需求选择。
+4. 智能体可通过 `linden live read` 看到整张当前导图，包括折叠内容。授权前请核对导图与工作目录。CLI 可能把读取的内容交给自己的服务商处理，也可能产生费用。工具默认在 `~/Library/Application Support/Linden/Agents` 中运行，应用内置的 linden 命令位于其 PATH 首位。写入权限由 macOS 和工具自己的运行策略决定。
+5. 每个成功的 live apply 是一次独立的撤销。按 ⌘Z 可撤销最近一批。收起面板仍会保留运行中的进程，结束会话请用停止按钮。不会自动重启上次会话。
+
+
 ## 直接编辑打开的导图
 
 需要林登应用和 CLI 都为 0.6.0 或更新版本。打开目标导图，完成正在输入的标题，收起弹窗。先查看当前状态，再让 AI 根据这次读取的版本生成操作。以下示例使用 Python 3 提取版本号。
@@ -85,6 +96,12 @@ linden apply v2.json candidates.json --out v3.json
 端侧模型不可用时会报错，不会自动改用云端。远程地址只接受 HTTPS。使用进程环境变量 LINDEN_API_KEY 注入对应地址的令牌，避免把令牌写进命令行或仓库。CLI 不读取图形应用的钥匙串。指定 --send-title 后，所选标题和固定指令将发送给指定服务，可能产生费用。服务返回的标题只能生成添加子主题的候选操作。
 
 ## For agents
+
+### AI terminal below the canvas
+
+Press **⇧⌘T** or click the terminal icon, choose Codex, Cursor or agy and click Start. Install `codex`, `cursor-agent` or `agy` separately. Each runs in its own session. Switch tools or hide the panel without stopping them. Drag the divider to resize. Stop ends the current session and quitting Linden ends all sessions.
+
+Use **Insert Map Prompt** to fill in instructions, add your request, then review it before sending. Launch Options lets you choose an executable and a working folder. The default folder is `~/Library/Application Support/Linden/Agents`. It is not a sandbox. Only run trusted tools. Review their permissions and billing before use.
 
 ### Edit the open map in Linden 0.6.0 or later
 

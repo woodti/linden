@@ -16,6 +16,12 @@ Or [download the notarized DMG](https://woodui.com/linden/download/latest.dmg) a
 
 Linden follows your preferred language. To switch between English and Simplified Chinese, choose **System Settings → General → Language & Region → Applications**, add Linden and reopen it. Existing map titles stay unchanged.
 
+## AI terminal below the canvas
+
+Press **⇧⌘T** or click the terminal icon, choose Codex, Cursor or agy and click Start. Install `codex`, `cursor-agent` or `agy` separately. Each runs in its own session. Switch tools or hide the panel without stopping them. Drag the divider to resize. Stop ends the current session and quitting Linden ends all sessions.
+
+Use **Insert Map Prompt** to fill in instructions, add your request, then review it before sending. Launch Options lets you choose an executable and a working folder. The default folder is `~/Library/Application Support/Linden/Agents`. It is not a sandbox. Only run trusted tools. Review their permissions and billing before use.
+
 ## Agent CLI
 
 Homebrew also installs `linden`. If Homebrew asks for trust, review [the cask](https://github.com/woodti/homebrew-tap/blob/main/Casks/linden.rb), then run `brew trust --cask woodti/tap/linden` and retry.
@@ -48,12 +54,12 @@ Use the brush to change branch colors, icons and layout. Export JSON to preserve
 
 ## Build
 
-Use Swift 6.2 or later with the macOS 26 SDK or newer. SwiftPM downloads [Sparkle](https://github.com/sparkle-project/Sparkle). The core uses only Apple frameworks.
+Use Swift 6.2 or later with the macOS 26 SDK or newer. The embedded terminal uses [SwiftTerm 1.99.6](https://github.com/migueldeicaza/SwiftTerm/tree/v1.99.6) (MIT). SwiftPM downloads [Sparkle](https://github.com/sparkle-project/Sparkle). The core uses only Apple frameworks.
 
 ```sh
 swift build
 swift test
-VERSION=0.6.0 scripts/build-app.sh
+VERSION=0.7.0 scripts/build-app.sh
 ```
 
 The app and disk image are written to `dist/`. For independent distribution, use your own bundle ID, signing identities, Sparkle key pair and feed. See [architecture and release instructions](docs/ARCHITECTURE.md).

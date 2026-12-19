@@ -9,6 +9,11 @@ enum Panel: String, Identifiable {
 
 @MainActor @Observable
 final class Editor {
+  let console = AgentConsole()
+  func toggleConsole() {
+    board?.finishEditing()
+    console.visible.toggle()
+  }
   private(set) var library: Library
   var selected: UUID {
     didSet { if oldValue != selected { liveRevision = UUID() } }
@@ -174,7 +179,7 @@ final class Editor {
     dirty = false
     liveRevision = UUID()
     revision += 1
-    board?.reload(fit: false)
+    board?.reload(fit: false, takeFocus: false)
     return liveState
   }
 

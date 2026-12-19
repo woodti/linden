@@ -5,6 +5,8 @@ struct Workspace: View {
   @Bindable var editor: Editor
   @ViewState private var visibility: NavigationSplitViewVisibility = .all
   @ViewState private var restoreSidebar = false
+  @ViewState private var panelHeight: CGFloat = 320
+  @ViewState private var dragStart: CGFloat?
   var body: some View {
     NavigationSplitView(columnVisibility: $visibility) {
       Sidebar(editor: editor)
@@ -16,22 +18,49 @@ struct Workspace: View {
           }
         }
     } detail: {
-      MapCanvas(editor: editor)
-        .overlay(alignment: .bottomLeading) { ZoomBar(editor: editor).padding(20) }
-        .overlay(alignment: .bottomTrailing) {
-          ViewThatFits {
-            Text(localized("⇥ 子主题     ↩ 同级主题     空格 折叠     ⌘K 查找")).fixedSize()
-            Text(localized("⇥ 子主题     ↩ 同级主题")).fixedSize()
-            EmptyView()
-          }.foregroundStyle(.secondary).font(.callout).padding(.leading, 235).padding(.trailing, 24)
-            .padding(.bottom, 32)
+      GeometryReader { area in
+        VStack(spacing: 0) {
+          MapCanvas(editor: editor)
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .overlay(alignment: .bottomLeading) { ZoomBar(editor: editor).padding(20) }
+            .overlay(alignment: .bottomTrailing) {
+              ViewThatFits {
+                Text(localized("⇥ 子主题     ↩ 同级主题     空格 折叠     ⌘K 查找")).fixedSize()
+                Text(localized("⇥ 子主题     ↩ 同级主题")).fixedSize()
+                EmptyView()
+              }.foregroundStyle(.secondary).font(.callout).padding(.leading, 235).padding(
+                .trailing, 24
+              )
+              .padding(.bottom, 32)
+            }
+          if editor.console.visible {
+            let limit = max(150, area.size.height - 180)
+            let height = min(panelHeight, limit)
+            Divider().frame(height: 7).contentShape(Rectangle())
+              .accessibilityLabel(localized("调整终端高度"))
+              .onHover { inside in
+                if inside { NSCursor.resizeUpDown.set() } else { NSCursor.arrow.set() }
+              }
+              .gesture(
+                DragGesture(minimumDistance: 1, coordinateSpace: .global)
+                  .onChanged { value in
+                    if dragStart == nil { dragStart = height }
+                    panelHeight = min(
+                      limit, max(150, (dragStart ?? height) - value.translation.height))
+                  }.onEnded { _ in dragStart = nil })
+            AgentPanel(console: editor.console).frame(height: height)
+          }
         }
-        .navigationTitle(editor.map.root.title)
-        .navigationSubtitle(
-          editor.map.root.count == 1
-            ? localized("1 个主题") : localized("%d 个主题", editor.map.root.count)
-        )
-        .toolbar { tools }
+      }
+      .onChange(of: editor.console.visible) {
+        if !editor.console.visible { editor.board?.focusSelection() }
+      }
+      .navigationTitle(editor.map.root.title)
+      .navigationSubtitle(
+        editor.map.root.count == 1
+          ? localized("1 个主题") : localized("%d 个主题", editor.map.root.count)
+      )
+      .toolbar { tools }
     }
     .onGeometryChange(for: Bool.self) {
       $0.size.width < 900
@@ -103,6 +132,12 @@ struct Workspace: View {
     ToolbarItem {
       Button(localized("查找"), systemImage: "magnifyingglass") { editor.show(.search) }.help(
         localized("查找主题与命令  ⌘K"))
+    }
+    ToolbarItem {
+      Button(localized("AI 终端"), systemImage: editor.console.visible ? "terminal.fill" : "terminal")
+      {
+        editor.toggleConsole()
+      }.help(localized("AI 终端  ⇧⌘T"))
     }
     ToolbarItem { ExportMenu(editor: editor).help(localized("导出导图或大纲")) }
   }

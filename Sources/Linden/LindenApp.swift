@@ -23,6 +23,7 @@ import SwiftUI
   }
 
   func applicationWillTerminate(_ notification: Notification) {
+    editor?.console.stopAll()
     liveSource?.cancel()
   }
   #if canImport(Sparkle)
@@ -81,6 +82,10 @@ import SwiftUI
             editor.error = localized("当前为本地版本，尚未连接更新源。新版可通过安装包覆盖安装，导图库会保留。")
           }
         #endif
+      }
+      CommandGroup(after: .toolbar) {
+        Button(localized("显示或收起 AI 终端")) { editor.toggleConsole() }
+          .keyboardShortcut("t", modifiers: [.command, .shift])
       }
       CommandMenu(localized("主题")) {
         Button(localized("编辑主题")) { editor.board?.beginEditing() }.keyboardShortcut(.return)
