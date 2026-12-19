@@ -10,7 +10,10 @@ enum Panel: String, Identifiable {
 @MainActor @Observable
 final class Editor {
   private(set) var library: Library
-  var selected: UUID
+  var selected: UUID {
+    didSet { if oldValue != selected { liveRevision = UUID() } }
+  }
+  @ObservationIgnored private var liveRevision = UUID()
   var ideaDraft: (id: UUID, text: String)?
   var panel: Panel?
   var error: String?
@@ -26,6 +29,7 @@ final class Editor {
   private struct Snapshot {
     let library: Library
     let selected: UUID
+    let live: Bool
   }
   private var past = [Snapshot]()
   private var future = [Snapshot]()
@@ -53,6 +57,7 @@ final class Editor {
   }
 
   private func changed(fit: Bool = false, edit: Bool = false) {
+    liveRevision = UUID()
     revision += 1
     board?.reload(fit: fit)
     if edit { board?.beginEditing(new: true) }
@@ -72,9 +77,12 @@ final class Editor {
     } catch { self.error = localized("保存失败，请导出备份。\n") + error.localizedDescription }
   }
 
-  private var snapshot: Snapshot { Snapshot(library: library, selected: selected) }
-  private func checkpoint() {
-    past.append(snapshot)
+  private func snapshot(live: Bool) -> Snapshot {
+    Snapshot(library: library, selected: selected, live: live)
+  }
+
+  private func checkpoint(live: Bool = false) {
+    past.append(snapshot(live: live))
     if past.count > 100 { past.removeFirst() }
     future.removeAll()
   }
@@ -84,13 +92,90 @@ final class Editor {
       if redo { text.undoManager?.redo() } else { text.undoManager?.undo() }
       return
     }
-    let state = redo ? future.popLast() : past.popLast()
-    guard let state else { return }
-    if redo { past.append(snapshot) } else { future.append(snapshot) }
+    guard let state = redo ? future.last : past.last else { return }
+    transferHistory(redo: redo, live: state.live)
     let reset = library.active != state.library.active
     library = state.library
     selected = state.selected
     changed(fit: reset)
+  }
+
+  private func transferHistory(redo: Bool, live: Bool) {
+    let current = snapshot(live: live)
+    if redo {
+      future.removeLast()
+      past.append(current)
+    } else {
+      past.removeLast()
+      future.append(current)
+    }
+  }
+
+  private func liveStep(redo: Bool) -> Snapshot? {
+    guard let state = redo ? future.last : past.last, state.live,
+      state.library.active == library.active
+    else { return nil }
+    return state
+  }
+
+  private var liveState: LiveState {
+    LiveState(
+      revision: liveRevision, map: map, selected: selected,
+      canUndoLive: liveStep(redo: false) != nil, canRedoLive: liveStep(redo: true) != nil)
+  }
+
+  // All validation, persistence and publication are serialized with GUI edits.
+  // A failed write leaves the current map, redo stack and pending autosave intact.
+  func performLive(_ request: LiveRequest) throws -> LiveState {
+    guard !readOnly else { throw LiveError.saveFailed }
+    guard board?.isInteracting != true, panel == nil, !showStyle, pendingDeletion == nil,
+      error == nil, NSApp?.modalWindow == nil
+    else { throw LiveError.busy }
+    if request.action == .read { return liveState }
+    guard request.revision == liveRevision else { throw LiveError.conflict }
+    var candidate = library
+    var focus = selected
+    let redo = request.action == .redo
+    switch request.action {
+    case .read: return liveState
+    case .apply:
+      guard let data = request.patch else { throw LiveError.invalidPatch }
+      let next: MindMap
+      do { next = try MapCommand.applying(data, to: map, selected: selected) } catch {
+        throw LiveError.invalidPatch
+      }
+      guard next != map else { return liveState }
+      candidate.maps[index] = next
+      // Keep the current selection, or its closest visible ancestor after a fold.
+      focus = next.id
+      if let path = next.root.path(to: selected) {
+        var topic = next.root
+        for step in path {
+          if topic.folded { break }
+          topic = topic.children[step]
+        }
+        focus = topic.id
+      }
+    case .undo, .redo:
+      guard let state = liveStep(redo: redo) else { throw LiveError.noLiveEdit }
+      candidate = state.library
+      focus = state.selected
+    }
+    do { try candidate.save(url) } catch { throw LiveError.saveFailed }
+    if request.action == .apply {
+      checkpoint(live: true)
+    } else {
+      transferHistory(redo: redo, live: true)
+    }
+    pending?.cancel()
+    pending = nil
+    library = candidate
+    selected = focus
+    dirty = false
+    liveRevision = UUID()
+    revision += 1
+    board?.reload(fit: false)
+    return liveState
   }
 
   func apply(_ patch: Patch, edit: Bool = false, fit: Bool = false, record: Bool = true) {

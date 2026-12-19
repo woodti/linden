@@ -19,6 +19,7 @@ struct MapCanvas: NSViewRepresentable {
   private var target: UUID?
   private var cursorPoint: CGPoint?
   private var field: NSTextField?
+  var isInteracting: Bool { field != nil || start != nil || window?.attachedSheet != nil }
   private var initialName = ""
   private var justAdded = false
   private var tracking: NSTrackingArea?

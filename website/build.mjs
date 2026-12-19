@@ -37,10 +37,10 @@ for(const en of [false,true]){
   [t('切换语言和更新','Language and updates'),t('在系统设置的「通用 → 语言与地区 → 应用程序」为林登选择英文或简体中文，重启后生效。应用菜单可手动检查更新，自动检查和安装可以在设置里关闭。','Choose English or Simplified Chinese in System Settings → General → Language & Region → Applications and reopen Linden. Check for updates in the app menu or change automatic updates in Settings.')]
  ]
  const keys = '<div class="keys">'+steps.map(([k,h,p])=>'<section><kbd>'+k+'</kbd><h3>'+h+'</h3><p>'+p+'</p></section>').join('')+'</div>'
- const cli = `<section class="cli" id="cli"><div><h2>${t('把大纲交给 AI 迭代','Iterate with an AI agent')}</h2><p>${t('通过命令行读取 JSON，按节点修改，再用林登打开新版本。原文件留在手边。','Read JSON, edit individual topics and open the result in Linden. Your original file stays intact.')}</p>${link(repo+'/blob/main/docs/CLI.md',t('查看 CLI 文档 ↗','Read the CLI guide ↗'))}</div><pre><code>linden new "Kyoto" --out trip.json
-linden schema
-linden validate trip.json
-linden open trip.json</code></pre></section>`
+ const cli = `<section class="cli" id="cli"><div><h2>${t('把大纲交给 AI 迭代','Iterate with an AI agent')}</h2><p>${t('让 AI 直接修改你打开的导图。画布即时刷新，按一次 ⌘Z 就能撤销整批修改。','Let your agent edit the open map. Watch changes appear on the canvas and press ⌘Z to undo a whole batch.')}</p>${link(repo+'/blob/main/docs/CLI.md',t('查看 CLI 文档 ↗','Read the CLI guide ↗'))}</div><pre><code>linden live read
+linden live apply changes.json
+linden live undo
+linden live redo</code></pre></section>`
  const install = `<section id="download"><h2>${t('在 Mac 上开始','Get Linden for Mac')}</h2><p>Apple silicon · macOS 26+ · <span data-version>${release.tag}</span> · MIT</p>${download}
  <div class="terminal"><code>${brew}</code><button id="copy" type="button" aria-live="polite">${t('复制','Copy')}</button></div>
  <details><summary>Homebrew ${t('提示需要信任？','asking for trust?')}</summary><p>${link('https://github.com/woodti/homebrew-tap/blob/main/Casks/linden.rb',t('查看安装定义','Review the cask'))} · ${t('确认后运行以下命令，再重新安装。','If you trust it, run this command and retry.')}</p><code>brew trust --cask woodti/tap/linden</code></details>

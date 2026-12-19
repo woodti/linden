@@ -31,6 +31,8 @@ brew install --cask woodti/tap/linden
 
 Homebrew 安装时包含 `linden` 命令。如果 Homebrew 提示信任要求，请先查看 [Cask 定义](https://github.com/woodti/homebrew-tap/blob/main/Casks/linden.rb)，按需运行 `brew trust --cask woodti/tap/linden` 再安装。
 
+打开一张导图，在终端运行 `linden live read` 读取画布和版本标识。AI 可用 `linden live apply --if-revision <版本标识>` 把整批操作直接写入当前图。画布立即刷新，按 ⌘Z 一次撤销，也可以执行 `linden live undo` 和 `linden live redo`。请只授权可信的本机工具。
+
 `linden schema` 输出补丁协议，`linden read active` 读取已保存的快照，`linden apply` 批量编辑，`linden open` 交回桌面应用。详见 [CLI 示例和接口说明](docs/CLI.md)。
 
 ## 从一张图开始
@@ -97,7 +99,7 @@ deviceNotEligible 表示当前系统没有向应用提供所请求的端侧模�
 ```bash
 swift build
 swift test
-VERSION=0.5.0 scripts/build-app.sh
+VERSION=0.6.0 scripts/build-app.sh
 ```
 
 脚本构建 arm64 Release，生成图标和本地化资源，优先使用 Developer ID Application 签名，找不到证书时才回退到 ad-hoc。产物在 dist/。设置 BUILD_DMG=0 可只生成应用。应用使用 Sparkle 2.11.0 更新，核心模块只依赖 Apple 框架。公开分发所需的更新源、签名及公证说明见架构文档。

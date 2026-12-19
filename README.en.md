@@ -20,6 +20,8 @@ Linden follows your preferred language. To switch between English and Simplified
 
 Homebrew also installs `linden`. If Homebrew asks for trust, review [the cask](https://github.com/woodti/homebrew-tap/blob/main/Casks/linden.rb), then run `brew trust --cask woodti/tap/linden` and retry.
 
+Use `linden live read` and `linden live apply --if-revision <revision>` to edit the open map. Changes appear immediately and each batch is one undo step. Press ⌘Z in the app or use `linden live undo` and `linden live redo`. Only grant trusted local tools access.
+
 Run `linden schema` for machine-readable operations. Snapshot a saved map, apply a batch and open the result as a copy. See the [CLI guide](docs/CLI.md#for-agents).
 
 ## Make a map
@@ -51,7 +53,7 @@ Use Swift 6.2 or later with the macOS 26 SDK or newer. SwiftPM downloads [Sparkl
 ```sh
 swift build
 swift test
-VERSION=0.5.0 scripts/build-app.sh
+VERSION=0.6.0 scripts/build-app.sh
 ```
 
 The app and disk image are written to `dist/`. For independent distribution, use your own bundle ID, signing identities, Sparkle key pair and feed. See [architecture and release instructions](docs/ARCHITECTURE.md).

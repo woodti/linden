@@ -52,7 +52,9 @@ public struct MapCommand: Codable, Sendable {
     public var errorDescription: String? { "Invalid operation at index \(index)" }
   }
 
-  public static func applying(_ data: Data, to original: MindMap) throws -> MindMap {
+  public static func applying(_ data: Data, to original: MindMap, selected: UUID? = nil) throws
+    -> MindMap
+  {
     guard data.count <= MapFile.maxBytes,
       let objects = try JSONSerialization.jsonObject(with: data) as? [[String: Any]],
       (1...500).contains(objects.count)
@@ -60,6 +62,7 @@ public struct MapCommand: Codable, Sendable {
     let commands = try JSONDecoder().decode([MapCommand].self, from: data)
     var result = original
     var ids = ["root": original.id]
+    if let selected { ids["selected"] = selected }
     for (index, command) in commands.enumerated() {
       let invalid = Invalid(index: index)
       func fields(_ names: Set<String>) throws {

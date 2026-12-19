@@ -7,6 +7,24 @@ import SwiftUI
 
 @MainActor final class AppDelegate: NSObject, NSApplicationDelegate {
   weak var editor: Editor?
+  private var liveSource: DispatchSourceRead?
+
+  func attach(_ editor: Editor) {
+    self.editor = editor
+    guard liveSource == nil else { return }
+    do {
+      liveSource = try LiveChannel.listen { [weak self] request in
+        guard let editor = self?.editor else { throw LiveError.unavailable }
+        return try editor.performLive(request)
+      }
+    } catch {
+      NSLog("Linden live CLI unavailable. Another instance may already be running.")
+    }
+  }
+
+  func applicationWillTerminate(_ notification: Notification) {
+    liveSource?.cancel()
+  }
   #if canImport(Sparkle)
     let updater = SPUStandardUpdaterController(
       startingUpdater: Bundle.main.object(forInfoDictionaryKey: "SUFeedURL") != nil,
@@ -34,7 +52,7 @@ import SwiftUI
     Window(localized("林登思维导图"), id: "map") {
       Workspace(editor: editor)
         .frame(minWidth: 670, minHeight: 470)
-        .onAppear { delegate.editor = editor }
+        .onAppear { delegate.attach(editor) }
         .onOpenURL { url in
           if url.isFileURL { editor.importMap(from: url) }
         }
