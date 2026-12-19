@@ -5,15 +5,15 @@ IMPORTANT: This file was signed by Sparkle. Any modifications to this file requi
     <title>林登思维导图</title>
     <sparkle:bundleIdentifier>app.woodti.linden</sparkle:bundleIdentifier>
     <item>
-      <title>Linden 0.4.0</title>
-      <pubDate>Sat, 19 Dec 2026 14:20:25 +0000</pubDate>
-      <sparkle:version>0.4.0</sparkle:version>
-      <sparkle:shortVersionString>0.4.0</sparkle:shortVersionString>
+      <title>Linden 0.5.0</title>
+      <pubDate>Sat, 19 Dec 2026 14:31:44 +0000</pubDate>
+      <sparkle:version>0.5.0</sparkle:version>
+      <sparkle:shortVersionString>0.5.0</sparkle:shortVersionString>
       <sparkle:minimumSystemVersion>26.0</sparkle:minimumSystemVersion>
-      <enclosure url="https://github.com/woodti/linden/releases/download/v0.4.0/Linden-0.4.0-arm64.dmg" length="2012053" type="application/octet-stream" sparkle:edSignature="7wJ4XiAzFUmmhWK4TPdfjR9X8aokJ3FeCka+2ERcwG1tqqLDP8pDch2/db6g5MVJj8CTE/TOziVEWBpm4grOCg=="></enclosure>
+      <enclosure url="https://github.com/woodti/linden/releases/download/v0.5.0/Linden-0.5.0-arm64.dmg" length="2239590" type="application/octet-stream" sparkle:edSignature="NNRUKMMhuy0diCCTG3+pjc3//H6jBhRhN+P767QfUrHRVEoD+flpzf3NzkKJ1vxDqkldxrZZ5EFohtLhXxZfDw=="></enclosure>
     </item>
   </channel>
 </rss><!-- sparkle-signatures:
-edSignature: ZvfJqP36Za2D/MPcRH6x7giY83ZDNuMvNeSCWAS+pOVexSHOw3GfM3utX2dsFYYjtX4gJbR69hsHz8n0IY2PAg==
+edSignature: KXUFqj+lMa432ID1iuhaf0eVpiQV32lEQuuxfiJMJ533SxRiqXkTUPORQcGJvdJO6VCQ0CZLivJrw6/3RFjTCg==
 length: 1102
 -->
