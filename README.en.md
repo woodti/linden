@@ -16,6 +16,12 @@ Or [download the notarized DMG](https://woodui.com/linden/download/latest.dmg) a
 
 Linden follows your preferred language. To switch between English and Simplified Chinese, choose **System Settings → General → Language & Region → Applications**, add Linden and reopen it. Existing map titles stay unchanged.
 
+## Agent CLI
+
+Homebrew also installs `linden`. If Homebrew asks for trust, review [the cask](https://github.com/woodti/homebrew-tap/blob/main/Casks/linden.rb), then run `brew trust --cask woodti/tap/linden` and retry.
+
+Run `linden schema` for machine-readable operations. Snapshot a saved map, apply a batch and open the result as a copy. See the [CLI guide](docs/CLI.md#for-agents).
+
 ## Make a map
 
 Press ⌘N and type a title. Return finishes editing. Press Tab to add a child, or Return again to add a sibling. Double-click a topic to rename it.
@@ -45,7 +51,7 @@ Use Swift 6.2 or later with the macOS 26 SDK or newer. SwiftPM downloads [Sparkl
 ```sh
 swift build
 swift test
-VERSION=0.4.0 scripts/build-app.sh
+VERSION=0.5.0 scripts/build-app.sh
 ```
 
 The app and disk image are written to `dist/`. For independent distribution, use your own bundle ID, signing identities, Sparkle key pair and feed. See [architecture and release instructions](docs/ARCHITECTURE.md).

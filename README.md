@@ -27,6 +27,12 @@ brew install --cask woodti/tap/linden
 
 应用支持简体中文和英文，默认跟随 macOS。可在「系统设置 → 通用 → 语言与地区 → 应用程序」中为 Linden 单独选择语言，重新打开后生效。已有导图标题和内容保持原文。
 
+## CLI 与 AI 自动化
+
+Homebrew 安装时包含 `linden` 命令。如果 Homebrew 提示信任要求，请先查看 [Cask 定义](https://github.com/woodti/homebrew-tap/blob/main/Casks/linden.rb)，按需运行 `brew trust --cask woodti/tap/linden` 再安装。
+
+`linden schema` 输出补丁协议，`linden read active` 读取已保存的快照，`linden apply` 批量编辑，`linden open` 交回桌面应用。详见 [CLI 示例和接口说明](docs/CLI.md)。
+
 ## 从一张图开始
 
 首次打开显示一张可编辑的虚构旅行示例。按 ⌘N 新建，输入中心主题后按回车确认。按 Tab 添加子主题，输入标题，按回车确认，再按回车添加同级主题。编辑时按 Tab 可直接继续向下展开。
@@ -91,7 +97,7 @@ deviceNotEligible 表示当前系统没有向应用提供所请求的端侧模�
 ```bash
 swift build
 swift test
-VERSION=0.4.0 scripts/build-app.sh
+VERSION=0.5.0 scripts/build-app.sh
 ```
 
 脚本构建 arm64 Release，生成图标和本地化资源，优先使用 Developer ID Application 签名，找不到证书时才回退到 ad-hoc。产物在 dist/。设置 BUILD_DMG=0 可只生成应用。应用使用 Sparkle 2.11.0 更新，核心模块只依赖 Apple 框架。公开分发所需的更新源、签名及公证说明见架构文档。

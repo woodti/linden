@@ -165,22 +165,13 @@ final class Editor {
     let picker = NSOpenPanel()
     picker.allowedContentTypes = [.json, .plainText, UTType(filenameExtension: "md")!]
     guard picker.runModal() == .OK, let url = picker.url else { return }
+    importMap(from: url)
+  }
+
+  func importMap(from url: URL) {
     do {
-      guard (try url.resourceValues(forKeys: [.fileSizeKey]).fileSize ?? 0) <= 8_388_608 else {
-        throw MapError.invalid
-      }
-      var result: MindMap
-      if url.pathExtension.lowercased() == "json" {
-        result = try JSONDecoder().decode(MindMap.self, from: Data(contentsOf: url))
-        try result.validate()
-        if library.maps.contains(where: { $0.id == result.id }) { result = result.duplicate() }
-      } else {
-        let items = try Topic.parseOutline(String(contentsOf: url, encoding: .utf8))
-        result = MindMap(
-          items.count == 1
-            ? items[0] : Topic(url.deletingPathExtension().lastPathComponent, children: items))
-        try result.validate()
-      }
+      var result = try MapFile.read(url)
+      if library.maps.contains(where: { $0.id == result.id }) { result = result.duplicate() }
       newMap(result)
     } catch { self.error = error.localizedDescription }
   }

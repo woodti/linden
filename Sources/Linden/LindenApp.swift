@@ -35,6 +35,9 @@ import SwiftUI
       Workspace(editor: editor)
         .frame(minWidth: 670, minHeight: 470)
         .onAppear { delegate.editor = editor }
+        .onOpenURL { url in
+          if url.isFileURL { editor.importMap(from: url) }
+        }
     }
     .defaultSize(width: 1220, height: 790)
     .commands {

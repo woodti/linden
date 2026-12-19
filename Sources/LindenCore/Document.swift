@@ -32,11 +32,12 @@ public struct Topic: Codable, Identifiable, Equatable, Sendable {
       guard let first = path.first else { return self }
       return children[first][path.dropFirst()]
     }
-    _modify {
+    // Explicit writeback avoids a recursive coroutine trap in optimized builds.
+    set {
       if let first = path.first {
-        yield &children[first][path.dropFirst()]
+        children[first][path.dropFirst()] = newValue
       } else {
-        yield &self
+        self = newValue
       }
     }
   }

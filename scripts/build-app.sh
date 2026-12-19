@@ -1,17 +1,20 @@
 #!/bin/bash
 set -euo pipefail
 cd "$(dirname "$0")/.."
-VERSION="${VERSION:-0.4.0}"
+VERSION="${VERSION:-0.5.0}"
 [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || exit 2
 mkdir -p Resources docs dist
 swift scripts/make-icon.swift
 swift build -c release --arch arm64
 bin="$(swift build -c release --arch arm64 --show-bin-path)"
+scripts/test-cli.sh "$bin/LindenCLI"
 stage=$(mktemp -d)
 trap 'rm -rf "$stage"' EXIT
 app="$stage/Linden.app"
 contents="$app/Contents"
 mkdir -p "$contents/MacOS" "$contents/Resources"
+mkdir -p "$contents/Helpers"
+cp "$bin/LindenCLI" "$contents/Helpers/linden"
 cp "$bin/Linden" "$contents/MacOS/"
 cp -R Resources/{AppIcon.icns,zh-Hans.lproj,en.lproj} "$contents/Resources/"
 sed "s/__VERSION__/$VERSION/g" Resources/Info.plist.template > "$contents/Info.plist"
@@ -60,6 +63,7 @@ notarize() {
   xcrun stapler validate "$target"
 }
 plutil -lint "$contents/Info.plist"
+"${sign[@]}" "$contents/Helpers/linden"
 "${sign[@]}" "$app"
 codesign --verify --strict --deep "$app"
 if [[ "${RELEASE:-0}" == 1 ]]; then

@@ -1,4 +1,4 @@
-# 林登 v0.4 架构
+# 林登 v0.5 架构
 
 ## 数据与编辑
 
@@ -31,16 +31,20 @@ ChatEndpoint 规范化地址并隔离密钥。ChatCompletions 使用 OpenAI 兼�
 ```bash
 swift build
 swift test
-VERSION=0.4.0 RELEASE=1 scripts/build-app.sh
+VERSION=0.5.0 RELEASE=1 scripts/build-app.sh
 scripts/test-local-feed.sh
 ```
 
 构建脚本按从内到外的顺序签名 Sparkle、辅助进程和应用，开启 Hardened Runtime。Apple 接受应用后装订票据，随后制作、签名、公证和装订 DMG。最后 sign-appcast.sh 用钥匙串身份 app.woodti.linden 为最终 DMG 和 XML 签名并复验，输出 dist/appcast.xml。签名后禁止改写 XML 字节或二次封装 DMG。
 
-[更新组件](https://sparkle-project.org/documentation/customization/) 默认每天检查，自动下载及安装。SURequireSignedFeed、SURequireFeedBundleIdentifier 和 SUVerifyUpdateBeforeExtraction 均已启用。更新地址为 https://raw.githubusercontent.com/woodti/linden/main/appcast.xml 。仓库根目录的 appcast.xml 和安装包分别带有签名。发布新版本时，先在 GitHub Release 上传 v版本号 对应的最终 DMG，再原样复制 dist/appcast.xml 到仓库根目录，发布到 main。发布后运行 scripts/check-update.sh，从临时 0.3.0 测试包执行一次仅查版本的在线检查。test-local-feed.sh 仅通过回环地址验证签名清单和版本发现，不会下载或安装升级。
+[更新组件](https://sparkle-project.org/documentation/customization/) 默认每天检查，自动下载及安装。SURequireSignedFeed、SURequireFeedBundleIdentifier 和 SUVerifyUpdateBeforeExtraction 均已启用。更新地址为 https://raw.githubusercontent.com/woodti/linden/main/appcast.xml 。仓库根目录的 appcast.xml 和安装包分别带有签名。发布新版本时，先在 GitHub Release 上传 v版本号 对应的最终 DMG，再原样复制 dist/appcast.xml 到仓库根目录，发布到 main。发布后运行 scripts/check-update.sh，从临时 0.4.0 测试包执行一次仅查版本的在线检查。test-local-feed.sh 仅通过回环地址验证签名清单和版本发现，不会下载或安装升级。
 
 版本 0.3.0 的应用和 DMG 已获 Apple 公证，已用公开 HTTPS 更新源和 Sparkle 验证版本发现。0.1.0 正式安装包未内置 Sparkle，须手动升级一次。
 
 ## 本地化
 
 应用按 macOS 的应用语言选择 Resources 下的 zh-Hans 或 en 资源。用户数据不参与本地化。新增翻译时同步更新两个 Localizable.strings 表及名称资源，保留相同的格式参数。运行 swift test 检查键与占位符。无资源包的 SwiftPM 开发进程使用中文源字符串。首次创建示例时按当前语言填入主题。
+
+## 命令行
+
+LindenCLI 只依赖 LindenCore。MapFile 统一桌面和命令行文件解码。MapCommand 将 JSON 数组转换成已有 Patch，逐条校验并返回完整副本。命令行只读取已保存的图库，编辑结果通过独立文件交还应用。使用 scripts/test-cli.sh 做管道和失败路径测试。发行脚本先签名 Contents/Helpers/linden 再签名应用，Homebrew 将它链接成 linden。详见 [CLI](CLI.md)。
